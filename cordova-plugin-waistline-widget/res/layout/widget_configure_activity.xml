@@ -4,24 +4,40 @@
     android:layout_height="match_parent"
     android:orientation="vertical"
     android:gravity="center_vertical"
-    android:padding="24dp"
-    android:background="#000000">
+    android:paddingStart="24dp"
+    android:paddingEnd="24dp"
+    android:background="?android:attr/colorBackground">
 
-    <TextView
-        android:layout_width="wrap_content"
+    <LinearLayout
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="@string/widget_configure_title"
-        android:textSize="16sp"
-        android:textStyle="bold"
-        android:textColor="#FFFFFF"
-        android:paddingBottom="8dp" />
+        android:orientation="horizontal"
+        android:paddingBottom="4dp">
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="@string/widget_configure_title"
+            android:textSize="18sp"
+            android:textStyle="bold"
+            android:textColor="?android:attr/textColorPrimary" />
+
+        <TextView
+            android:id="@+id/opacity_value_label"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textSize="18sp"
+            android:textStyle="bold"
+            android:textColor="?android:attr/colorAccent" />
+    </LinearLayout>
 
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="@string/widget_configure_subtitle"
         android:textSize="13sp"
-        android:textColor="#AAAAAA"
+        android:textColor="?android:attr/textColorSecondary"
         android:paddingBottom="16dp" />
 
     <SeekBar
@@ -30,13 +46,9 @@
         android:layout_height="wrap_content"
         android:max="100" />
 
-    <TextView
-        android:id="@+id/opacity_value_label"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_gravity="end"
-        android:textColor="#FFFFFF"
-        android:paddingBottom="16dp" />
+    <Space
+        android:layout_width="0dp"
+        android:layout_height="24dp" />
 
     <Button
         android:id="@+id/add_widget_button"
