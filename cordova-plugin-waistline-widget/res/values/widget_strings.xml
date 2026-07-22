@@ -2,8 +2,15 @@
 <resources>
     <string name="widget_label">Today\'s Calories</string>
     <string name="widget_kcal_today">kcal today</string>
-    <string name="widget_configure_title">Widget background opacity</string>
-    <string name="widget_configure_subtitle">Adjust how transparent the widget background is</string>
+    <string name="widget_configure_title">Widget appearance</string>
+    <string name="widget_text_color_label">Text color</string>
+    <string name="widget_bg_color_label">Background color</string>
+    <string name="widget_use_system_color_label">Use system color</string>
+    <string name="widget_color_picker_title">Choose a color</string>
+    <string name="widget_picker_alpha">A</string>
+    <string name="widget_picker_red">R</string>
+    <string name="widget_picker_green">G</string>
+    <string name="widget_picker_blue">B</string>
     <string name="widget_add_button">Add Widget</string>
     <string name="widget_save_button">Save</string>
 </resources>

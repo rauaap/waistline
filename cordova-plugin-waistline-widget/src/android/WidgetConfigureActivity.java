@@ -7,7 +7,8 @@ import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
-import android.widget.SeekBar;
+import android.widget.CompoundButton;
+import android.widget.Switch;
 import android.widget.TextView;
 
 import com.waist.line.R;
@@ -15,6 +16,9 @@ import com.waist.line.R;
 public class WidgetConfigureActivity extends Activity {
 
     private int appWidgetId = AppWidgetManager.INVALID_APPWIDGET_ID;
+
+    private int textColor;
+    private int bgColor;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -34,27 +38,71 @@ public class WidgetConfigureActivity extends Activity {
         }
 
         final SharedPreferences prefs = getSharedPreferences(CalorieWidgetProvider.PREFS_NAME, MODE_PRIVATE);
-        boolean isReconfiguringExisting = prefs.contains(CalorieWidgetProvider.PREF_OPACITY_PREFIX + appWidgetId);
-        int savedOpacity = prefs.getInt(CalorieWidgetProvider.PREF_OPACITY_PREFIX + appWidgetId, CalorieWidgetProvider.DEFAULT_OPACITY);
+        boolean isReconfiguringExisting = prefs.contains(CalorieWidgetProvider.PREF_USE_SYSTEM_BG_PREFIX + appWidgetId);
 
-        final SeekBar seekBar = findViewById(R.id.opacity_seekbar);
-        final TextView valueLabel = findViewById(R.id.opacity_value_label);
+        boolean useSystemText = prefs.getBoolean(CalorieWidgetProvider.PREF_USE_SYSTEM_TEXT_PREFIX + appWidgetId, true);
+        textColor = prefs.getInt(CalorieWidgetProvider.PREF_TEXT_COLOR_PREFIX + appWidgetId, CalorieWidgetProvider.DEFAULT_TEXT_COLOR);
 
-        seekBar.setMax(100);
-        seekBar.setProgress(savedOpacity);
-        valueLabel.setText(savedOpacity + "%");
+        boolean useSystemBg = prefs.getBoolean(CalorieWidgetProvider.PREF_USE_SYSTEM_BG_PREFIX + appWidgetId, true);
+        bgColor = prefs.getInt(CalorieWidgetProvider.PREF_BG_COLOR_PREFIX + appWidgetId, CalorieWidgetProvider.DEFAULT_BG_COLOR);
 
-        seekBar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+        final TextView textColorLabel = findViewById(R.id.text_color_label);
+        final ColorSwatchView textColorSwatch = findViewById(R.id.text_color_swatch);
+        final Switch textColorSystemSwitch = findViewById(R.id.text_color_system_switch);
+
+        final TextView bgColorLabel = findViewById(R.id.bg_color_label);
+        final ColorSwatchView bgColorSwatch = findViewById(R.id.bg_color_swatch);
+        final Switch bgColorSystemSwitch = findViewById(R.id.bg_color_system_switch);
+
+        textColorSwatch.setColor(textColor);
+        bgColorSwatch.setColor(bgColor);
+
+        textColorSystemSwitch.setChecked(useSystemText);
+        bgColorSystemSwitch.setChecked(useSystemBg);
+
+        setRowEnabled(textColorLabel, textColorSwatch, !useSystemText);
+        setRowEnabled(bgColorLabel, bgColorSwatch, !useSystemBg);
+
+        textColorSystemSwitch.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
             @Override
-            public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
-                valueLabel.setText(progress + "%");
+            public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
+                setRowEnabled(textColorLabel, textColorSwatch, !isChecked);
             }
+        });
 
+        bgColorSystemSwitch.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
             @Override
-            public void onStartTrackingTouch(SeekBar seekBar) {}
+            public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
+                setRowEnabled(bgColorLabel, bgColorSwatch, !isChecked);
+            }
+        });
 
+        textColorSwatch.setOnClickListener(new View.OnClickListener() {
             @Override
-            public void onStopTrackingTouch(SeekBar seekBar) {}
+            public void onClick(View v) {
+                if (textColorSystemSwitch.isChecked()) return;
+                ColorPickerDialog.show(WidgetConfigureActivity.this, textColor, new ColorPickerDialog.OnColorPickedListener() {
+                    @Override
+                    public void onColorPicked(int color) {
+                        textColor = color;
+                        textColorSwatch.setColor(color);
+                    }
+                });
+            }
+        });
+
+        bgColorSwatch.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                if (bgColorSystemSwitch.isChecked()) return;
+                ColorPickerDialog.show(WidgetConfigureActivity.this, bgColor, new ColorPickerDialog.OnColorPickedListener() {
+                    @Override
+                    public void onColorPicked(int color) {
+                        bgColor = color;
+                        bgColorSwatch.setColor(color);
+                    }
+                });
+            }
         });
 
         Button addButton = findViewById(R.id.add_widget_button);
@@ -63,7 +111,10 @@ public class WidgetConfigureActivity extends Activity {
             @Override
             public void onClick(View v) {
                 SharedPreferences.Editor editor = prefs.edit();
-                editor.putInt(CalorieWidgetProvider.PREF_OPACITY_PREFIX + appWidgetId, seekBar.getProgress());
+                editor.putBoolean(CalorieWidgetProvider.PREF_USE_SYSTEM_TEXT_PREFIX + appWidgetId, textColorSystemSwitch.isChecked());
+                editor.putInt(CalorieWidgetProvider.PREF_TEXT_COLOR_PREFIX + appWidgetId, textColor);
+                editor.putBoolean(CalorieWidgetProvider.PREF_USE_SYSTEM_BG_PREFIX + appWidgetId, bgColorSystemSwitch.isChecked());
+                editor.putInt(CalorieWidgetProvider.PREF_BG_COLOR_PREFIX + appWidgetId, bgColor);
                 editor.apply();
 
                 AppWidgetManager manager = AppWidgetManager.getInstance(WidgetConfigureActivity.this);
@@ -75,5 +126,12 @@ public class WidgetConfigureActivity extends Activity {
                 finish();
             }
         });
+    }
+
+    private void setRowEnabled(TextView label, View swatch, boolean enabled) {
+        label.setEnabled(enabled);
+        label.setAlpha(enabled ? 1f : 0.4f);
+        swatch.setEnabled(enabled);
+        swatch.setAlpha(enabled ? 1f : 0.4f);
     }
 }

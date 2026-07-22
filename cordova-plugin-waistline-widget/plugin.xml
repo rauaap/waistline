@@ -40,10 +40,13 @@
         <source-file src="src/android/WaistlineWidgetPlugin.java" target-dir="src/com/waist/line/widget" />
         <source-file src="src/android/CalorieWidgetProvider.java" target-dir="src/com/waist/line/widget" />
         <source-file src="src/android/WidgetConfigureActivity.java" target-dir="src/com/waist/line/widget" />
+        <source-file src="src/android/ColorSwatchView.java" target-dir="src/com/waist/line/widget" />
+        <source-file src="src/android/ColorPickerDialog.java" target-dir="src/com/waist/line/widget" />
 
         <resource-file src="res/xml/calorie_widget_info.xml" target="res/xml/calorie_widget_info.xml" />
         <resource-file src="res/layout/calorie_widget.xml" target="res/layout/calorie_widget.xml" />
         <resource-file src="res/layout/widget_configure_activity.xml" target="res/layout/widget_configure_activity.xml" />
+        <resource-file src="res/layout/color_picker_dialog.xml" target="res/layout/color_picker_dialog.xml" />
         <resource-file src="res/drawable/widget_background.xml" target="res/drawable/widget_background.xml" />
         <resource-file src="res/values/widget_strings.xml" target="res/values/widget_strings.xml" />
 

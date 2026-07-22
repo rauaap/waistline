@@ -16,11 +16,16 @@ public class CalorieWidgetProvider extends AppWidgetProvider {
 
     public static final String PREFS_NAME = "com.waist.line.widget.CalorieWidgetProvider";
     public static final String PREF_CALORIES_KEY = "todays_calories";
-    public static final String PREF_OPACITY_PREFIX = "opacity_";
-    public static final int DEFAULT_OPACITY = 80; // percent
 
-    // Brownish-red taken from the app's adaptive icon background
-    private static final int BASE_COLOR = 0xFF983B3B;
+    public static final String PREF_USE_SYSTEM_TEXT_PREFIX = "use_system_text_";
+    public static final String PREF_TEXT_COLOR_PREFIX = "text_color_";
+    public static final String PREF_USE_SYSTEM_BG_PREFIX = "use_system_bg_";
+    public static final String PREF_BG_COLOR_PREFIX = "bg_color_";
+
+    public static final int DEFAULT_TEXT_COLOR = 0xFFFFFFFF; // white
+
+    // Brownish-red taken from the app's adaptive icon background, ~80% alpha
+    public static final int DEFAULT_BG_COLOR = 0xCC983B3B;
 
     @Override
     public void onUpdate(Context context, AppWidgetManager appWidgetManager, int[] appWidgetIds) {
@@ -33,7 +38,10 @@ public class CalorieWidgetProvider extends AppWidgetProvider {
     public void onDeleted(Context context, int[] appWidgetIds) {
         SharedPreferences.Editor editor = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit();
         for (int appWidgetId : appWidgetIds) {
-            editor.remove(PREF_OPACITY_PREFIX + appWidgetId);
+            editor.remove(PREF_USE_SYSTEM_TEXT_PREFIX + appWidgetId);
+            editor.remove(PREF_TEXT_COLOR_PREFIX + appWidgetId);
+            editor.remove(PREF_USE_SYSTEM_BG_PREFIX + appWidgetId);
+            editor.remove(PREF_BG_COLOR_PREFIX + appWidgetId);
         }
         editor.apply();
     }
@@ -41,17 +49,41 @@ public class CalorieWidgetProvider extends AppWidgetProvider {
     public static void updateWidget(Context context, AppWidgetManager appWidgetManager, int appWidgetId) {
         SharedPreferences prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
         int calories = prefs.getInt(PREF_CALORIES_KEY, -1);
-        int opacity = prefs.getInt(PREF_OPACITY_PREFIX + appWidgetId, DEFAULT_OPACITY);
+
+        boolean useSystemText = prefs.getBoolean(PREF_USE_SYSTEM_TEXT_PREFIX + appWidgetId, true);
+        int textColor = prefs.getInt(PREF_TEXT_COLOR_PREFIX + appWidgetId, DEFAULT_TEXT_COLOR);
+
+        boolean useSystemBg = prefs.getBoolean(PREF_USE_SYSTEM_BG_PREFIX + appWidgetId, true);
+        int bgColor = prefs.getInt(PREF_BG_COLOR_PREFIX + appWidgetId, DEFAULT_BG_COLOR);
 
         RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.calorie_widget);
 
         views.setTextViewText(R.id.widget_calorie_value, calories >= 0 ? String.valueOf(calories) : "--");
 
+        // system_accent1_* are the real Material You wallpaper-derived tonal palette resources (API 31+) -
+        // same hue family at different lightness steps, so background/text stay readable against each other
+        // while both genuinely reflect the wallpaper's accent color (unlike colorAccent, which is just
+        // whatever the launcher app's own theme happens to define, not guaranteed to be wallpaper-derived)
+        boolean dynamicColorAvailable = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S;
+
+        if (useSystemText && dynamicColorAvailable) {
+            int color = context.getColor(android.R.color.system_accent1_50);
+            views.setInt(R.id.widget_calorie_value, "setTextColor", color);
+            views.setInt(R.id.widget_kcal_label, "setTextColor", color);
+        } else {
+            int appliedTextColor = useSystemText ? DEFAULT_TEXT_COLOR : textColor;
+            views.setInt(R.id.widget_calorie_value, "setTextColor", appliedTextColor);
+            views.setInt(R.id.widget_kcal_label, "setTextColor", appliedTextColor);
+        }
+
         // Set the background directly on the root view (rather than tinting a child ImageView) so
         // Android doesn't insert its own opaque default background behind an otherwise "transparent" root
-        int alpha = Math.round((opacity / 100f) * 255);
-        int color = (alpha << 24) | (BASE_COLOR & 0x00FFFFFF);
-        views.setInt(R.id.widget_root, "setBackgroundColor", color);
+        if (useSystemBg && dynamicColorAvailable) {
+            views.setInt(R.id.widget_root, "setBackgroundColor", context.getColor(android.R.color.system_accent1_600));
+        } else {
+            int appliedBgColor = useSystemBg ? DEFAULT_BG_COLOR : bgColor;
+            views.setInt(R.id.widget_root, "setBackgroundColor", appliedBgColor);
+        }
 
         Intent launchIntent = context.getPackageManager().getLaunchIntentForPackage(context.getPackageName());
         if (launchIntent != null) {
