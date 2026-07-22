@@ -489,10 +489,22 @@ let triggerAutoBackup = function() {
   }
 }
 
+// Open the diary tab with today's date, e.g. when the calorie widget is tapped
+app.openDiaryToday = function() {
+  app.Diary.date = undefined; // Cleared so the diary defaults back to today
+  app.f7.views.main.router.navigate("/diary/", { reloadCurrent: true });
+};
+
 document.addEventListener("deviceready", async function() {
   app.localize();
 
   await dbHandler.initializeDb();
+
+  if (window.cordova && cordova.plugins && cordova.plugins.WaistlineWidget) {
+    cordova.plugins.WaistlineWidget.onOpenDiaryToday(function() {
+      app.openDiaryToday();
+    });
+  }
 
   if (settings == undefined || settings.firstTimeSetup == undefined) {
     app.Settings.firstTimeSetup();
@@ -503,10 +515,12 @@ document.addEventListener("deviceready", async function() {
     app.f7.views.main.router.navigate(settings.appearance["start-page"]);
   }
 
+  app.Diary.updateWidget();
   triggerAutoBackup();
 });
 
 document.addEventListener("resume", async function() {
+  app.Diary.updateWidget();
   triggerAutoBackup();
 });
 

@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<plugin xmlns="http://apache.org/cordova/ns/plugins/1.0"
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    id="cordova-plugin-waistline-widget"
+    version="1.0.0">
+
+    <name>WaistlineWidget</name>
+    <description>Home screen widget showing today's logged calories</description>
+    <license>GPL-3.0</license>
+
+    <js-module src="www/waistlineWidget.js" name="WaistlineWidget">
+        <clobbers target="cordova.plugins.WaistlineWidget" />
+    </js-module>
+
+    <platform name="android">
+
+        <config-file target="config.xml" parent="/*">
+            <feature name="WaistlineWidget">
+                <param name="android-package" value="com.waist.line.widget.WaistlineWidgetPlugin" />
+            </feature>
+        </config-file>
+
+        <config-file target="AndroidManifest.xml" parent="/manifest/application">
+            <receiver android:name="com.waist.line.widget.CalorieWidgetProvider" android:exported="true" android:label="@string/widget_label">
+                <intent-filter>
+                    <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                </intent-filter>
+                <meta-data android:name="android.appwidget.provider" android:resource="@xml/calorie_widget_info" />
+            </receiver>
+
+            <activity android:name="com.waist.line.widget.WidgetConfigureActivity"
+                android:exported="true"
+                android:theme="@android:style/Theme.DeviceDefault.NoActionBar">
+                <intent-filter>
+                    <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+                </intent-filter>
+            </activity>
+        </config-file>
+
+        <source-file src="src/android/WaistlineWidgetPlugin.java" target-dir="src/com/waist/line/widget" />
+        <source-file src="src/android/CalorieWidgetProvider.java" target-dir="src/com/waist/line/widget" />
+        <source-file src="src/android/WidgetConfigureActivity.java" target-dir="src/com/waist/line/widget" />
+
+        <resource-file src="res/xml/calorie_widget_info.xml" target="res/xml/calorie_widget_info.xml" />
+        <resource-file src="res/layout/calorie_widget.xml" target="res/layout/calorie_widget.xml" />
+        <resource-file src="res/layout/widget_configure_activity.xml" target="res/layout/widget_configure_activity.xml" />
+        <resource-file src="res/drawable/widget_background.xml" target="res/drawable/widget_background.xml" />
+        <resource-file src="res/values/widget_strings.xml" target="res/values/widget_strings.xml" />
+
+    </platform>
+
+</plugin>

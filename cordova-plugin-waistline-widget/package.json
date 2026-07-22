@@ -1,0 +1,11 @@
+{
+  "name": "cordova-plugin-waistline-widget",
+  "version": "1.0.0",
+  "description": "Home screen widget showing today's logged calories for Waistline",
+  "cordova": {
+    "id": "cordova-plugin-waistline-widget",
+    "platforms": ["android"]
+  },
+  "keywords": ["cordova", "android", "widget"],
+  "license": "GPL-3.0"
+}

@@ -3,6 +3,7 @@ images/master/
 node_modules/
 platforms/
 plugins/
+.docker-android-home/
 .gradle
 .idea
 .jshintrc

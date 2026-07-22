@@ -298,6 +298,25 @@ app.Diary = {
     }
 
     this.sendStatistics();
+    this.updateWidget();
+  },
+
+  // Push today's calorie total to the home screen widget, regardless of which date is being viewed
+  updateWidget: async function() {
+    if (!(window.cordova && cordova.plugins && cordova.plugins.WaistlineWidget))
+      return;
+
+    let now = new Date();
+    let today = new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()));
+    let entry = await dbHandler.get("diary", "dateTime", today);
+    let calories = 0;
+
+    if (entry && entry.items.length > 0) {
+      let nutrition = await app.FoodsMealsRecipes.getTotalNutrition(entry.items, "ignore");
+      calories = nutrition.calories || 0;
+    }
+
+    cordova.plugins.WaistlineWidget.updateCalories(calories);
   },
 
   renderNutritionCard: async function(nutrition, date, swiper) {
