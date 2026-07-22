@@ -5,4 +5,5 @@
     <string name="widget_configure_title">Widget background opacity</string>
     <string name="widget_configure_subtitle">Adjust how transparent the widget background is</string>
     <string name="widget_add_button">Add Widget</string>
+    <string name="widget_save_button">Save</string>
 </resources>

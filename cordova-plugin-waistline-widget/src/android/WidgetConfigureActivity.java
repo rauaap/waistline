@@ -34,6 +34,7 @@ public class WidgetConfigureActivity extends Activity {
         }
 
         final SharedPreferences prefs = getSharedPreferences(CalorieWidgetProvider.PREFS_NAME, MODE_PRIVATE);
+        boolean isReconfiguringExisting = prefs.contains(CalorieWidgetProvider.PREF_OPACITY_PREFIX + appWidgetId);
         int savedOpacity = prefs.getInt(CalorieWidgetProvider.PREF_OPACITY_PREFIX + appWidgetId, CalorieWidgetProvider.DEFAULT_OPACITY);
 
         final SeekBar seekBar = findViewById(R.id.opacity_seekbar);
@@ -57,6 +58,7 @@ public class WidgetConfigureActivity extends Activity {
         });
 
         Button addButton = findViewById(R.id.add_widget_button);
+        addButton.setText(isReconfiguringExisting ? R.string.widget_save_button : R.string.widget_add_button);
         addButton.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
